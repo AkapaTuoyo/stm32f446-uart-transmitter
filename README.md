@@ -56,7 +56,6 @@ The fix, once it clicked: the value you write is roughly **clock / baud**. My cl
 - Build a command parser on top of RX (e.g. type `LED ON` / `LED OFF` and the board acts on it). This is the same pattern used to control real cellular modems.
 - Move from polling to interrupt-driven transmit and receive.
 
-## References
 
 - **RM0390:** STM32F446xx Reference Manual (register layouts, baud-rate formula)
 - **UM1724:** STM32 Nucleo-64 boards user manual (confirms USART2 to ST-LINK virtual COM port wiring)
@@ -64,4 +63,4 @@ The fix, once it clicked: the value you write is roughly **clock / baud**. My cl
 
 ## Demo
 
-![Text appearing in PuTTY](docs/uart_demo.mp4)
+![Text appearing in PuTTY](docs/uart_demo.gif)
