@@ -27,6 +27,11 @@
 #define RCC ((RCC_Def*)0x40023800)
 #define USART ((USART_Def*)0x40004400)
 
+#define BUF_SIZE 32
+char buffer[BUF_SIZE];
+int idx = 0;
+
+
 int main(void)
 {
 
@@ -57,10 +62,27 @@ int main(void)
 //	    for(volatile int i = 0; i < 1000000; i++);
 //	}
 
+
+
 	for(;;){
 		while (!(USART->USART_SR & (1 << 5)));
 		char c = USART->USART_DR;
 		while (!(USART->USART_SR & (1 << 7)));
 		USART->USART_DR = c;
+
+		if (c == '\r'){
+			buffer[idx] = '\0';
+			while (!(USART->USART_SR & (1 << 7)));
+			USART->USART_DR = '\r';
+			while (!(USART->USART_SR & (1 << 7)));
+			USART->USART_DR = '\n';
+		    for (int i = 0; buffer[i] != '\0'; i++){
+		        while (!(USART->USART_SR & (1 << 7)));
+		        USART->USART_DR = buffer[i];
+		    }
+			idx = 0;
+		}else{
+			if (idx < BUF_SIZE - 1) { buffer[idx] = c; idx++; }
+		}
 	}
 }
