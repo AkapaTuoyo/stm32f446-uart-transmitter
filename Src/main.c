@@ -33,21 +33,34 @@ int main(void)
 	RCC->RCC_AHB1ENR.bits.gpioa_en = 1;
 	RCC->RCC_APB1ENR.bits.usart2_en = 1;
 	GPIOA->MODER.bits.PIN2 = 2;
+	GPIOA->MODER.bits.PIN3 = 2;
 
 	GPIOA->AFRL &= ~(0xF << 8);
 	GPIOA->AFRL |= (7 << 8);
+
+	GPIOA->AFRL &= ~(0xF << 12);
+	GPIOA->AFRL |= (7 << 12);
+
 //	BRR = fck(16MHz)/baud i.e 16000000/9600
 	USART->USART_BRR = 0x683;
-	USART->USART_CR1 |= (1 << 3) | (1 << 13);
+	USART->USART_CR1 |= (1 << 3) | (1 << 13) | (1 << 2);
 
     /* Loop forever */
-	char msg[] = "Hello from bare-metal STM32\r\n";
+//	char msg[] = "Hello from bare-metal STM32\r\n";
+	char msg[] = "";
+
+//	for(;;){
+//	    for(int i = 0; msg[i] != '\0'; i++){
+//	        while (!(USART->USART_SR & (1 << 7)));
+//	        USART->USART_DR = msg[i];
+//	    }
+//	    for(volatile int i = 0; i < 1000000; i++);
+//	}
 
 	for(;;){
-	    for(int i = 0; msg[i] != '\0'; i++){
-	        while (!(USART->USART_SR & (1 << 7)));
-	        USART->USART_DR = msg[i];
-	    }
-	    for(volatile int i = 0; i < 1000000; i++);
+		while (!(USART->USART_SR & (1 << 5)));
+		char c = USART->USART_DR;
+		while (!(USART->USART_SR & (1 << 7)));
+		USART->USART_DR = c;
 	}
 }
