@@ -17,6 +17,7 @@
  */
 
 #include <stdint.h>
+#include <string.h>
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
@@ -39,6 +40,9 @@ int main(void)
 	RCC->RCC_APB1ENR.bits.usart2_en = 1;
 	GPIOA->MODER.bits.PIN2 = 2;
 	GPIOA->MODER.bits.PIN3 = 2;
+	GPIOA->MODER.bits.PIN5 = 1;
+	GPIOA->MODER.bits.PIN8 = 1;
+	GPIOA->MODER.bits.PIN9 = 1;
 
 	GPIOA->AFRL &= ~(0xF << 8);
 	GPIOA->AFRL |= (7 << 8);
@@ -52,7 +56,7 @@ int main(void)
 
     /* Loop forever */
 //	char msg[] = "Hello from bare-metal STM32\r\n";
-	char msg[] = "";
+//	char msg[] = "";
 
 //	for(;;){
 //	    for(int i = 0; msg[i] != '\0'; i++){
@@ -70,19 +74,40 @@ int main(void)
 		while (!(USART->USART_SR & (1 << 7)));
 		USART->USART_DR = c;
 
-		if (c == '\r'){
+		if (c == '\r' || c == '\n'){
+			USART->USART_DR = c;
 			buffer[idx] = '\0';
 			while (!(USART->USART_SR & (1 << 7)));
 			USART->USART_DR = '\r';
 			while (!(USART->USART_SR & (1 << 7)));
 			USART->USART_DR = '\n';
-		    for (int i = 0; buffer[i] != '\0'; i++){
-		        while (!(USART->USART_SR & (1 << 7)));
-		        USART->USART_DR = buffer[i];
-		    }
+			if (strcmp(buffer, "LED1 ON") == 0){
+				GPIOA->ODR |= (1 << 5);
+			}else if (strcmp(buffer, "LED2 ON") == 0){
+				GPIOA->ODR |= (1 << 8);
+			}else if (strcmp(buffer, "LED3 ON") == 0){
+				GPIOA->ODR |= (1 << 9);
+			}else if (strcmp(buffer, "LED1 OFF") == 0){
+				GPIOA->ODR &= ~(1 << 5);
+			}else if (strcmp(buffer, "LED2 OFF") == 0){
+				GPIOA->ODR &= ~(1 << 8);
+			}else if (strcmp(buffer, "LED3 OFF") == 0){
+				GPIOA->ODR &= ~(1 << 9);
+			}else{
+
+			}
 			idx = 0;
+//		    for (int i = 0; buffer[i] != '\0'; i++){
+//		        while (!(USART->USART_SR & (1 << 7)));
+//		        USART->USART_DR = buffer[i];
+//		    }
+
 		}else{
-			if (idx < BUF_SIZE - 1) { buffer[idx] = c; idx++; }
+			if (idx < BUF_SIZE - 1) {
+				buffer[idx] = c;
+				USART->USART_DR = c;
+				idx++;
+			}
 		}
 	}
 }
